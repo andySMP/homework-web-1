@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}{{ project.title }}{% endblock %}
+{% block body %}
+<h1>{{ project.title }}</h1>
+<p class="text-muted">{{ project.intro }}</p>
+
+<p>
+    <b>Даты:</b>
+    {{ project.date_start.strftime('%d.%m.%Y') }} —
+    {% if project.date_end %}
+        {{ project.date_end.strftime('%d.%m.%Y') }}
+    {% else %}
+        не указана
+    {% endif %}
+</p>
+
+<div class="progress mb-4" style="height: 25px;">
+    <div class="progress-bar bg-success" role="progressbar" style="width: {{ project.progress }}%;">
+        {{ project.progress }}% выполнено ({{ project.tasks|selectattr('status', 'equalto', 'Завершена')|list|length }} из {{ project.tasks|length }} задач)
+    </div>
+</div>
+
+<h3>Задачи</h3>
+<a href="{{ url_for('create_task_form', project_id=project.id) }}" class="btn btn-primary mb-3">➕ Добавить задачу</a>
+
+{% if project.tasks %}
+    {% for task in project.tasks %}
+    <div class="card mb-3 border-{{ 'success' if task.status == 'Завершена' else 'primary' }}">
+        <div class="card-body">
+            <h6 class="card-title">{{ task.title }}</h6>
+            <p class="card-text">{{ task.description or '—' }}</p>
+            <p class="text-muted">
+                <b>Статус:</b> {{ task.status }} |
+                <b>Приоритет:</b> <span class="text-{{ 'danger' if task.priority == 'Высокий' else 'warning' if task.priority == 'Средний' else 'secondary' }}">{{ task.priority }}</span> |
+                <b>Исполнитель:</b> {{ task.assignee }}
+            </p>
+            <div class="btn-group">
+                <a href="{{ url_for('update_task', id=task.id) }}" class="btn btn-warning btn-sm">✏️ Редактировать</a>
+                <a href="{{ url_for('delete_task', id=task.id) }}" class="btn btn-danger btn-sm"
+                   onclick="return confirm('Удалить задачу?')">🗑️ Удалить</a>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+{% else %}
+    <div class="alert alert-light">Нет задач. Добавьте первую!</div>
+{% endif %}
+
+<a href="{{ url_for('index') }}" class="btn btn-secondary mt-3">← Назад к проектам</a>
+{% endblock %}

@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Проекты{% endblock %}
+{% block body %}
+<div class="container mt-5">
+    <h1>Проекты</h1>
+    <a href="/project/create" class="btn btn-success mb-4">Создать проект</a>
+
+    {% if projects %}
+        {% for p in projects %}
+        <div class="card mb-3">
+            <div class="card-body">
+                <h5 class="card-title">{{ p.title }}</h5>
+                <p class="card-text">{{ p.intro }}</p>
+                <p><b>Даты:</b> {{ p.date_start }} — {{ p.date_end or 'не указана' }}</p>
+                <div class="progress mb-2" style="height: 20px;">
+                    <div class="progress-bar" role="progressbar" style="width: {{ p.progress }}%;">
+                        {{ p.progress }}%
+                    </div>
+                </div>
+                <div class="btn-group" role="group">
+                    <a href="/project/{{ p.id }}" class="btn btn-info btn-sm">Подробнее</a>
+                    <a href="/project/{{ p.id }}/update" class="btn btn-warning btn-sm">Редактировать</a>
+                    <a href="/project/{{ p.id }}/delete" class="btn btn-danger btn-sm" onclick="return confirm('Удалить проект?')">Удалить</a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    {% else %}
+        <p>Нет проектов</p>
+    {% endif %}
+</div>
+{% endblock %}
